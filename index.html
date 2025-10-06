@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEKKneity - TEKK/Hardtekk Producer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 50%, #0a0a0a 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 3px solid #ff00ff;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .subtitle {
+            color: #00ffff;
+            font-size: 1.2rem;
+            margin-top: 0.5rem;
+            letter-spacing: 3px;
+        }
+
+        nav {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin: 0 1.5rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        nav a:hover {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+
+        .impressum-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .impressum-modal.active {
+            display: flex;
+        }
+
+        .impressum-content {
+            background: linear-gradient(135deg, rgba(26, 10, 46, 0.95), rgba(10, 10, 10, 0.95));
+            padding: 3rem;
+            border-radius: 20px;
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.5);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            margin: 2rem;
+        }
+
+        .admin-link {
+            position: absolute;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .admin-link:hover {
+            color: #ff00ff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        section {
+            margin: 3rem 0;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        h2 {
+            color: #ff00ff;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .upload-area {
+            border: 2px dashed #ff00ff;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 10px;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 0, 255, 0.05);
+        }
+
+        .upload-area:hover {
+            background: rgba(255, 0, 255, 0.1);
+            border-color: #00ffff;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #000;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0.5rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+
+        textarea, input[type="text"], input[type="date"], input[type="password"] {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #ff00ff;
+            border-radius: 5px;
+            color: #fff;
+            font-family: inherit;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .media-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .media-item:hover {
+            border-color: #00ffff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gig-list {
+            list-style: none;
+        }
+
+        .gig-item {
+            background: rgba(255, 0, 255, 0.1);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 10px;
+            border-left: 4px solid #ff00ff;
+            transition: all 0.3s;
+        }
+
+        .gig-item:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-left-color: #00ffff;
+            transform: translateX(10px);
+        }
+
+        .gig-date {
+            color: #00ffff;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .gig-venue {
+            color: #ff00ff;
+            font-size: 1.1rem;
+            margin: 0.5rem 0;
+        }
+
+        .delete-btn {
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .info-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 2px solid #ff00ff;
+            color: #888;
+        }
+
+        /* Login Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .login-box {
+            background: linear-gradient(135deg, rgba(26, 10, 46, 0.95), rgba(10, 10, 10, 0.95));
+            padding: 3rem;
+            border-radius: 20px;
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.5);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-box input {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .error-msg {
+            color: #ff0000;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .admin-controls {
+            display: none;
+        }
+
+        .admin-controls.active {
+            display: block;
+        }
+
+        .logout-btn {
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            float: right;
+        }
+
+        .admin-badge {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #000;
+            padding: 0.3rem 1rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 1rem;
+        }
+
+        .public-view .admin-controls,
+        .public-view .delete-btn {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="public-view">
+    <header>
+        <h1>TEKKneity</h1>
+        <p class="subtitle">TEKK / HARDTEKK PRODUCER</p>
+        <span id="adminBadge" style="display: none;" class="admin-badge">ADMIN MODE</span>
+    </header>
+
+    <nav style="position: relative;">
+        <a href="#info">Info</a>
+        <a href="#media">Media</a>
+        <a href="#gigs">Auftritte</a>
+        <a href="#news">News</a>
+        <button id="logoutBtn" class="logout-btn" style="display: none;" onclick="logout()">Logout</button>
+    </nav>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <span class="close-modal" onclick="closeLoginModal()">×</span>
+        <div class="login-box">
+            <h2>🔐 Admin Login</h2>
+            <input type="text" id="username" placeholder="Benutzername">
+            <input type="password" id="password" placeholder="Passwort">
+            <button class="btn" onclick="login()">Einloggen</button>
+            <p class="error-msg" id="errorMsg">Falsche Anmeldedaten!</p>
+        </div>
+    </div>
+
+    <!-- Impressum Modal -->
+    <div id="impressumModal" class="impressum-modal">
+        <span class="close-modal" onclick="closeImpressumModal()">×</span>
+        <div class="impressum-content">
+            <h2>Impressum</h2>
+            
+            <div class="admin-controls">
+                <h3 style="color: #00ffff; margin-bottom: 1rem;">Impressum bearbeiten</h3>
+                <input type="text" id="impName" placeholder="Name">
+                <input type="text" id="impStreet" placeholder="Straße und Hausnummer">
+                <input type="text" id="impCity" placeholder="PLZ und Stadt">
+                <input type="text" id="impEmail" placeholder="E-Mail">
+                <input type="text" id="impPhone" placeholder="Telefon (optional)">
+                <textarea id="impAdditional" rows="3" placeholder="Zusätzliche Informationen..."></textarea>
+                <button class="btn" onclick="saveImpressum()">Impressum Speichern</button>
+            </div>
+            
+            <div id="impressumDisplay" class="info-content"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <section id="info">
+            <h2>Über TEKKneity</h2>
+            <div class="admin-controls">
+                <textarea id="infoText" rows="6" placeholder="Informationen über TEKKneity hier eingeben..."></textarea>
+                <button class="btn" onclick="saveInfo()">Info Speichern</button>
+            </div>
+            <div id="infoDisplay" class="info-content"></div>
+        </section>
+
+        <section id="media">
+            <h2>Media Gallery</h2>
+            
+            <div class="admin-controls">
+                <div class="upload-area" onclick="document.getElementById('imageUpload').click()">
+                    <p>📷 Bilder hochladen</p>
+                    <input type="file" id="imageUpload" accept="image/*" multiple onchange="handleImageUpload(event)">
+                </div>
+
+                <div class="upload-area" onclick="document.getElementById('videoUpload').click()">
+                    <p>🎥 Videos hochladen</p>
+                    <input type="file" id="videoUpload" accept="video/*" multiple onchange="handleVideoUpload(event)">
+                </div>
+            </div>
+
+            <div class="gallery" id="mediaGallery"></div>
+        </section>
+
+        <section id="gigs">
+            <h2>Nächste Auftritte</h2>
+            
+            <div class="admin-controls">
+                <input type="date" id="gigDate" placeholder="Datum">
+                <input type="text" id="gigVenue" placeholder="Location / Venue">
+                <input type="text" id="gigCity" placeholder="Stadt">
+                <textarea id="gigInfo" rows="3" placeholder="Weitere Infos..."></textarea>
+                <button class="btn" onclick="addGig()">Auftritt Hinzufügen</button>
+            </div>
+            
+            <ul class="gig-list" id="gigList"></ul>
+        </section>
+
+        <section id="past-gigs">
+            <h2>Vergangene Auftritte</h2>
+            
+            <div class="admin-controls">
+                <input type="date" id="pastGigDate" placeholder="Datum">
+                <input type="text" id="pastGigVenue" placeholder="Location / Venue">
+                <input type="text" id="pastGigCity" placeholder="Stadt">
+                <textarea id="pastGigInfo" rows="3" placeholder="Weitere Infos..."></textarea>
+                <button class="btn" onclick="addPastGig()">Vergangenen Auftritt Hinzufügen</button>
+            </div>
+            
+            <ul class="gig-list" id="pastGigList"></ul>
+        </section>
+
+        <section id="news">
+            <h2>Aktuelles / News</h2>
+            
+            <div class="admin-controls">
+                <input type="text" id="newsTitle" placeholder="News Titel">
+                <textarea id="newsContent" rows="4" placeholder="News Inhalt..."></textarea>
+                <button class="btn" onclick="addNews()">News Posten</button>
+            </div>
+            
+            <div id="newsList"></div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 TEKKneity - TEKK/Hardtekk Producer</p>
+        <div style="margin-top: 1rem;">
+            <a onclick="showImpressumModal()" style="color: #888; text-decoration: none; margin: 0 1rem; cursor: pointer; transition: color 0.3s;" onmouseover="this.style.color='#ff00ff'" onmouseout="this.style.color='#888'">Impressum</a>
+            <span style="color: #888;">|</span>
+            <a onclick="showLoginModal()" style="color: #888; text-decoration: none; margin: 0 1rem; cursor: pointer; transition: color 0.3s;" onmouseover="this.style.color='#ff00ff'" onmouseout="this.style.color='#888'">🔒 Admin Login</a>
+        </div>
+    </footer>
+
+    <script>
+        // Sichere Admin-Credentials (In Produktion sollten diese serverseitig validiert werden)
+        const ADMIN_USERS = {
+            'TEKKneity': 'TEKKneityTeam2408'
+        };
+
+        let mediaItems = [];
+        let gigs = [];
+        let pastGigs = [];
+        let newsItems = [];
+        let isLoggedIn = false;
+        let loginAttempts = 0;
+        let lockoutTime = null;
+        let impressumData = null;
+
+        function showLoginModal() {
+            if (isLoggedIn) {
+                return;
+            }
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        function showImpressumModal() {
+            document.getElementById('impressumModal').classList.add('active');
+        }
+
+        function closeImpressumModal() {
+            document.getElementById('impressumModal').classList.remove('active');
+        }
+
+        function login() {
+            // Rate Limiting - max 3 Versuche, dann 5 Minuten Sperre
+            if (lockoutTime && Date.now() < lockoutTime) {
+                const remaining = Math.ceil((lockoutTime - Date.now()) / 60000);
+                alert(`Zu viele Anmeldeversuche. Bitte warten Sie ${remaining} Minute(n).`);
+                return;
+            }
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Validierung
+            if (ADMIN_USERS[username] && ADMIN_USERS[username] === password) {
+                isLoggedIn = true;
+                loginAttempts = 0;
+                lockoutTime = null;
+                
+                // UI Update
+                document.body.classList.remove('public-view');
+                document.querySelectorAll('.admin-controls').forEach(el => el.classList.add('active'));
+                document.getElementById('logoutBtn').style.display = 'block';
+                document.getElementById('adminBadge').style.display = 'inline-block';
+                
+                closeLoginModal();
+                
+                // Felder leeren
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                
+                alert('✅ Erfolgreich eingeloggt!');
+            } else {
+                loginAttempts++;
+                document.getElementById('errorMsg').style.display = 'block';
+                
+                if (loginAttempts >= 3) {
+                    lockoutTime = Date.now() + (5 * 60 * 1000); // 5 Minuten Sperre
+                    alert('⚠️ Zu viele fehlgeschlagene Anmeldeversuche. Account gesperrt für 5 Minuten.');
+                    closeLoginModal();
+                }
+            }
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            document.body.classList.add('public-view');
+            document.querySelectorAll('.admin-controls').forEach(el => el.classList.remove('active'));
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('adminBadge').style.display = 'none';
+            alert('Erfolgreich ausgeloggt!');
+        }
+
+        function saveInfo() {
+            if (!isLoggedIn) return;
+            const infoText = document.getElementById('infoText').value;
+            document.getElementById('infoDisplay').innerHTML = infoText.replace(/\n/g, '<br>');
+        }
+
+        function handleImageUpload(e) {
+            if (!isLoggedIn) return;
+            const files = e.target.files;
+            for (let file of files) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    mediaItems.push({
+                        type: 'image',
+                        src: event.target.result,
+                        name: file.name
+                    });
+                    displayMedia();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleVideoUpload(e) {
+            if (!isLoggedIn) return;
+            const files = e.target.files;
+            for (let file of files) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    mediaItems.push({
+                        type: 'video',
+                        src: event.target.result,
+                        name: file.name
+                    });
+                    displayMedia();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function displayMedia() {
+            const gallery = document.getElementById('mediaGallery');
+            gallery.innerHTML = '';
+            
+            mediaItems.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'media-item';
+                
+                if (item.type === 'image') {
+                    div.innerHTML = `
+                        <img src="${item.src}" alt="${item.name}">
+                        <button class="delete-btn" onclick="deleteMedia(${index})">Löschen</button>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <video src="${item.src}" controls></video>
+                        <button class="delete-btn" onclick="deleteMedia(${index})">Löschen</button>
+                    `;
+                }
+                
+                gallery.appendChild(div);
+            });
+        }
+
+        function deleteMedia(index) {
+            if (!isLoggedIn) return;
+            mediaItems.splice(index, 1);
+            displayMedia();
+        }
+
+        function addGig() {
+            if (!isLoggedIn) return;
+            const date = document.getElementById('gigDate').value;
+            const venue = document.getElementById('gigVenue').value;
+            const city = document.getElementById('gigCity').value;
+            const info = document.getElementById('gigInfo').value;
+
+            if (date && venue) {
+                gigs.push({ date, venue, city, info });
+                gigs.sort((a, b) => new Date(a.date) - new Date(b.date));
+                displayGigs();
+                
+                document.getElementById('gigDate').value = '';
+                document.getElementById('gigVenue').value = '';
+                document.getElementById('gigCity').value = '';
+                document.getElementById('gigInfo').value = '';
+            }
+        }
+
+        function displayGigs() {
+            const gigList = document.getElementById('gigList');
+            gigList.innerHTML = '';
+            
+            gigs.forEach((gig, index) => {
+                const li = document.createElement('li');
+                li.className = 'gig-item';
+                
+                const dateObj = new Date(gig.date);
+                const formattedDate = dateObj.toLocaleDateString('de-DE', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                li.innerHTML = `
+                    <div class="gig-date">${formattedDate}</div>
+                    <div class="gig-venue">${gig.venue}</div>
+                    <div>${gig.city}</div>
+                    ${gig.info ? `<p style="margin-top: 0.5rem;">${gig.info}</p>` : ''}
+                    <button class="delete-btn" onclick="deleteGig(${index})">Löschen</button>
+                `;
+                
+                gigList.appendChild(li);
+            });
+        }
+
+        function deleteGig(index) {
+            if (!isLoggedIn) return;
+            gigs.splice(index, 1);
+            displayGigs();
+        }
+
+        function addPastGig() {
+            if (!isLoggedIn) return;
+            const date = document.getElementById('pastGigDate').value;
+            const venue = document.getElementById('pastGigVenue').value;
+            const city = document.getElementById('pastGigCity').value;
+            const info = document.getElementById('pastGigInfo').value;
+
+            if (date && venue) {
+                pastGigs.push({ date, venue, city, info });
+                pastGigs.sort((a, b) => new Date(b.date) - new Date(a.date)); // Neueste zuerst
+                displayPastGigs();
+                
+                document.getElementById('pastGigDate').value = '';
+                document.getElementById('pastGigVenue').value = '';
+                document.getElementById('pastGigCity').value = '';
+                document.getElementById('pastGigInfo').value = '';
+            }
+        }
+
+        function displayPastGigs() {
+            const gigList = document.getElementById('pastGigList');
+            gigList.innerHTML = '';
+            
+            pastGigs.forEach((gig, index) => {
+                const li = document.createElement('li');
+                li.className = 'gig-item';
+                
+                const dateObj = new Date(gig.date);
+                const formattedDate = dateObj.toLocaleDateString('de-DE', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                li.innerHTML = `
+                    <div class="gig-date">${formattedDate}</div>
+                    <div class="gig-venue">${gig.venue}</div>
+                    <div>${gig.city}</div>
+                    ${gig.info ? `<p style="margin-top: 0.5rem;">${gig.info}</p>` : ''}
+                    <button class="delete-btn" onclick="deletePastGig(${index})">Löschen</button>
+                `;
+                
+                gigList.appendChild(li);
+            });
+        }
+
+        function deletePastGig(index) {
+            if (!isLoggedIn) return;
+            pastGigs.splice(index, 1);
+            displayPastGigs();
+        }
+
+        function addNews() {
+            if (!isLoggedIn) return;
+            const title = document.getElementById('newsTitle').value;
+            const content = document.getElementById('newsContent').value;
+
+            if (title && content) {
+                newsItems.unshift({
+                    title,
+                    content,
+                    date: new Date().toLocaleDateString('de-DE')
+                });
+                displayNews();
+                
+                document.getElementById('newsTitle').value = '';
+                document.getElementById('newsContent').value = '';
+            }
+        }
+
+        function displayNews() {
+            const newsList = document.getElementById('newsList');
+            newsList.innerHTML = '';
+            
+            newsItems.forEach((news, index) => {
+                const div = document.createElement('div');
+                div.className = 'gig-item';
+                div.innerHTML = `
+                    <div class="gig-date">${news.date}</div>
+                    <div class="gig-venue">${news.title}</div>
+                    <p style="margin-top: 0.5rem;">${news.content}</p>
+                    <button class="delete-btn" onclick="deleteNews(${index})">Löschen</button>
+                `;
+                newsList.appendChild(div);
+            });
+        }
+
+        function deleteNews(index) {
+            if (!isLoggedIn) return;
+            newsItems.splice(index, 1);
+            displayNews();
+        }
+
+        function saveImpressum() {
+            if (!isLoggedIn) return;
+            
+            const name = document.getElementById('impName').value;
+            const street = document.getElementById('impStreet').value;
+            const city = document.getElementById('impCity').value;
+            const email = document.getElementById('impEmail').value;
+            const phone = document.getElementById('impPhone').value;
+            const additional = document.getElementById('impAdditional').value;
+
+            impressumData = { name, street, city, email, phone, additional };
+            displayImpressum();
+            alert('✅ Impressum gespeichert!');
+        }
+
+        function displayImpressum() {
+            const display = document.getElementById('impressumDisplay');
+            
+            if (impressumData) {
+                let html = '';
+                
+                if (impressumData.name) html += `<p><strong>Name:</strong> ${impressumData.name}</p>`;
+                
+                if (impressumData.street || impressumData.city) {
+                    html += `<p><strong>Adresse:</strong><br>`;
+                    if (impressumData.street) html += `${impressumData.street}<br>`;
+                    if (impressumData.city) html += `${impressumData.city}`;
+                    html += `</p>`;
+                }
+                
+                if (impressumData.email) html += `<p><strong>E-Mail:</strong> ${impressumData.email}</p>`;
+                if (impressumData.phone) html += `<p><strong>Telefon:</strong> ${impressumData.phone}</p>`;
+                if (impressumData.additional) html += `<p style="margin-top: 1rem;">${impressumData.additional.replace(/\n/g, '<br>')}</p>`;
+                
+                html += `
+                    <p style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 0, 255, 0.3); color: #00ffff;">
+                        <strong>Bei weiteren Nachfragen bitte an:</strong><br>
+                        <a href="mailto:tekkneity.music@gmail.com" style="color: #ff00ff; text-decoration: none;">tekkneity.music@gmail.com</a>
+                    </p>
+                `;
+                
+                display.innerHTML = html;
+            } else {
+                display.innerHTML = `
+                    <p style="color: #888;">Noch kein Impressum hinterlegt.</p>
+                    <p style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 0, 255, 0.3); color: #00ffff;">
+                        <strong>Bei weiteren Nachfragen bitte an:</strong><br>
+                        <a href="mailto:tekkneity.music@gmail.com" style="color: #ff00ff; text-decoration: none;">tekkneity.music@gmail.com</a>
+                    </p>
+                `;
+            }
+        }
+
+        // Enter-Taste im Login
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    login();
+                }
+            });
+            
+            // Impressum initial anzeigen
+            displayImpressum();
+        });
+    </script>
+</body>
+</html>
